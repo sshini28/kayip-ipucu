@@ -1,0 +1,37 @@
+(() => {
+'use strict';
+const KEY1='ki_blackwood_solved_v1', KEY2='ki_uzum_solved_v1';
+const clues1=[
+'Çekmece açık, vasiyetin bir bölümü yerde. Pencere kapalı; belirgin zorla giriş izi yok. Oda olaydan önce düzenliymiş.',
+'Adli değerlendirme olayın 21.50–22.20 arasında gerçekleşmiş olabileceğini söylüyor. Bu kesin saat değil; diğer kayıtlarla birlikte ele alınmalı.',
+'Çalışma odasının kilidi dışarıdan anahtarla da çevrilebiliyor. Kilitli oda tek başına failin kim olduğunu kanıtlamaz.',
+'Yırtılmış vasiyet Victor’un aile hesaplarını yeniden inceleteceğini gösteriyor. Değişiklikten en çok Elif etkilenecekti. Bu, Elif’i şüpheli gösteren güçlü ama yanıltıcı bir iz.',
+'Finans defterinde açıklaması olmayan bir hesaba aktarımlar var. Onay çizelgesindeki hukuk bürosu işareti Selim’in görev alanına uzanıyor.',
+'Victor’un yarım mektubundaki hesap numarası, defterdeki şüpheli hesapla aynı. Mektup, ertesi sabah yapılacak incelemeye işaret ediyor.',
+'Güvenlik kamerasında Selim’in aracı 22.26’da çıkıyor. Selim ise 21.30’da ayrıldığını söylemişti; bu çelişki açıklanmıyor.',
+'Murat, Selim’i çalışma odasına giden koridorda gördüğünü söylüyor. Elif yalnızca tartışmayı doğruluyor; cinayeti gördüğünü söylemiyor.'
+];
+const clues2=[
+'Evde zorla giriş izi yok. Masada araştırma notları ve kupürler bulunuyor. Fotoğraf tek başına fail göstermez.',
+'Adli zaman aralığı 21.45–22.15. Bu aralıkta kişilerin beyanlarını giriş kaydıyla karşılaştır.',
+'Emir’in boşanma dosyasında sert mesajlar ve mal paylaşımı tartışması var. Görüşme kaydı olay saatinin bir bölümünde başka yerde olduğunu destekliyor; öfke tek başına kanıt değil.',
+'Cevdet’in imzasız mektupları ve hediyeleri takıntılı hayranlığını gösteriyor. Ancak mektuplar eve girdiğini kanıtlamıyor.',
+'Veysel, araştırmayı durdurmak için gazete yönetimine baskı yapmış. Matbaa kaydı onun 21.00’den önce gazeteden ayrıldığını gösteriyor.',
+'Park yeri tutanağı Üzüm ile Ali Rıza arasında üç gün önce tartışma yaşandığını doğruluyor. Ali Rıza olayı önemsiz göstermeye çalışıyor.',
+'Apartman girişinde 21.56’da ziyaretçi kartı kullanılmış. Bu kart Ali Rıza’nın dairesine teslim edilmişti; kendisi o gece evden çıkmadığını söylüyor.',
+'Ali Rıza’nın defterinde mahalleye ve “namus”a dair yargılayıcı notlar var. Bu düşünceler bir suçun gerekçesi değil; onun bakış açısını gösteren bir delil.',
+'Ali Rıza, polis açıklama yapmadan önce Üzüm ile Cevdet arasında olduğu iddia edilen özel ilişkiyi ayrıntılı anlatıyor. Bu bilgiyi nereden bildiği konusunda ifadeleri değişiyor.',
+'Giriş kaydı, notlar ve ifade çelişkisi Ali Rıza’yı öne çıkarıyor. Üzüm’ün iki ilişki yaşadığı iddiası doğrulanmış gerçek değil; katilin mahalle dedikodusundan çıkardığı varsayımdı.'
+];
+const seen1=new Set(),seen2=new Set();
+const $=id=>document.getElementById(id); const solved=k=>localStorage.getItem(k)==='true';
+function screen(name){if(name==='level2'&&!solved(KEY1)){screen('levels');return;}const ids={home:'home-screen',levels:'levels-screen',level1:'level1-screen',level2:'level2-screen'};Object.values(ids).forEach(id=>$(id).hidden=true);$(ids[name]||ids.home).hidden=false;window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-screen]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();screen(btn.dataset.screen);}));
+function initClues(id,items,seen,scoreId){$(id).querySelectorAll('.clue-card').forEach((card,i)=>{const p=document.createElement('p');p.className='clue-detail';p.hidden=true;p.textContent=items[i]||'Bu kanıtın ayrıntısı bulunamadı.';card.appendChild(p);card.setAttribute('role','button');card.setAttribute('tabindex','0');const toggle=()=>{p.hidden=!p.hidden;seen.add(i);card.classList.add('clue-inspected');$(scoreId).textContent=`İncelenen kanıt: ${seen.size} / ${items.length}`;};card.addEventListener('click',toggle);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}});});}
+initClues('clues1',clues1,seen1,'score1');initClues('clues2',clues2,seen2,'score2');
+function update(){const a=solved(KEY1),b=solved(KEY2);$('status1').textContent=a?'✓ Çözüldü':'● Açık dosya';$('status2').textContent=b?'✓ Çözüldü':a?'● Açılabilir':'🔒 Blackwood çözülmeli';$('level-card-2').classList.toggle('unlocked',a);$('level2-open').disabled=!a;$('level2-open').textContent=a?'İkinci Dosyayı Aç →':'Dosya Kilitli';$('home-level2').disabled=!a;$('home-level2').textContent=a?'İkinci Dosyayı Başlat →':'🔒 Önce Seviye 1';$('home-progress').style.width=(a?(b?100:50):0)+'%';$('home-progress-label').textContent=(a?(b?2:1):0)+' / 2 dosya tamamlandı';}
+function result(id,type,html){$(id).className='result '+type;$(id).innerHTML=html;}
+$('solve1').addEventListener('click',()=>{const s=$('suspect-choice').value,m=$('motive-choice').value;if(!s||!m)return result('result1','error','<h3>Rapor eksik</h3><p>Şüpheli ve motivasyon seçmelisin.</p>');if(seen1.size<clues1.length)return result('result1','error',`<h3>İnceleme sürüyor</h3><p>Tüm kanıtları incele: ${seen1.size}/${clues1.length}</p>`);if(s!=='selim'||m!=='sir')return result('result1','error','<h3>Deliller uyuşmuyor</h3><p>Vasiyet Elif’i şüpheli gösteriyor; ancak finans defteri, mektuptaki hesap numarası ve araç kaydı birlikte Selim’e işaret ediyor.</p>');localStorage.setItem(KEY1,'true');update();result('result1','success',`<h3>Seviye 1 Çözüldü!</h3><p><strong>Katil:</strong> Selim Aras</p><p><strong>Motivasyon:</strong> Gizli mali işlemlerinin ortaya çıkmasını engellemek.</p><p>Victor, aile hesaplarındaki açıklanamayan aktarımları fark etmişti. Ertesi sabah kayıtları inceletecekti. Selim’in 21.30’da ayrıldığını söylemesi, aracının 22.26’da çıkmasıyla çelişti. Vasiyet Elif’i şüpheli gösterse de finans kayıtları, mektup ve güvenlik kaydı Selim’in sırrını ortaya çıkardı.</p><p><strong>Birinci dosya kapandı.</strong> İkinci dosyaya geçmek için aşağıdaki butona bas.</p><button class="primary" id="go-level2">Seviye 2’ye Geç →</button>`);$('go-level2').addEventListener('click',()=>screen('level2'));});
+$('solve2').addEventListener('click',()=>{if(!solved(KEY1)){screen('levels');return;}const s=$('suspect2').value,m=$('motive2').value;if(!s||!m)return result('result2','error','<h3>Rapor eksik</h3><p>Şüpheli ve motivasyon seçmelisin.</p>');if(seen2.size<clues2.length)return result('result2','error',`<h3>İnceleme sürüyor</h3><p>Tüm kanıtları incele: ${seen2.size}/${clues2.length}</p>`);if(s!=='ali'||m!=='namus')return result('result2','error','<h3>Çözüm henüz tutarlı değil</h3><p>Diğer şüphelilerin motivasyonlarını incele; giriş kartı, komşu defteri ve ifade çelişkisini birlikte değerlendir.</p>');localStorage.setItem(KEY2,'true');update();result('result2','success',`<h3>Seviye 2 Çözüldü!</h3><p><strong>Katil:</strong> Ali Rıza Tekin</p><p><strong>Motivasyon:</strong> Çarpık “namus” anlayışıyla başkasının hayatına hükmetme takıntısı.</p><p>Emir’in boşanma kavgası, Cevdet’in takıntılı mektupları ve Veysel’in araştırmayı susturma girişimi güçlü şüphelerdi. Ancak giriş kaydı, Ali Rıza’nın evden çıkmadığı iddiasıyla çelişiyor; defterindeki notlar ve polisten önce bildiği ayrıntılar şüpheyi tamamlıyor.</p><p>Ali Rıza, Üzüm’ün Cevdet’le ilişki yaşadığına dair mahalle dedikodusunu gerçek sanmıştı. Bu iddia doğrulanmış değildi. Kendini “mahalle namusunu temizleyen” biri olarak görmesi cinayeti haklı kılmaz; bu, suçunu örten tehlikeli ve çarpık bir düşünceydi.</p><p><strong>İkinci dosya da kapatıldı.</strong></p>`);});
+update();
+})();
